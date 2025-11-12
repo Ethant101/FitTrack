@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { routines, exercises } from "@/lib/data";
 import type { Routine, RoutineExercise, Metric } from "@/lib/types";
 import { Dumbbell } from "lucide-react";
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 // Helper to get today's routine
 const getTodaysRoutine = (): Routine | undefined => {
@@ -29,8 +29,14 @@ const formatMetric = (metric: Metric) => {
 };
 
 export default function Home() {
-  const [todaysRoutine] = React.useState<Routine | undefined>(getTodaysRoutine());
-  const [completedExercises, setCompletedExercises] = React.useState<Set<string>>(new Set());
+  const [todaysRoutine, setTodaysRoutine] = useState<Routine | undefined>(undefined);
+  const [completedExercises, setCompletedExercises] = useState<Set<string>>(new Set());
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setTodaysRoutine(getTodaysRoutine());
+    setIsClient(true);
+  }, []);
 
   const handleCheckChange = (exerciseId: string, checked: boolean) => {
     setCompletedExercises(prev => {
@@ -49,6 +55,14 @@ export default function Home() {
   }
 
   const progress = todaysRoutine ? (completedExercises.size / todaysRoutine.exercises.length) * 100 : 0;
+
+  if (!isClient) {
+    return (
+        <div className="flex h-full w-full items-center justify-center">
+            <Dumbbell className="h-8 w-8 animate-spin text-primary" />
+        </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8">
