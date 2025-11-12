@@ -21,20 +21,20 @@ const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Fri
 const metricSchema = z.discriminatedUnion("type", [
     z.object({
         type: z.literal("sets_reps"),
-        sets: z.coerce.number().min(1),
-        reps: z.string().min(1)
+        sets: z.coerce.number().min(1, "Please enter number of sets."),
+        reps: z.string().min(1, "Please enter a rep range.")
     }),
     z.object({
         type: z.literal("time"),
-        duration: z.string().min(1)
+        duration: z.string().min(1, "Please enter a duration.")
     }),
     z.object({
         type: z.literal("distance"),
-        distance: z.string().min(1)
+        distance: z.string().min(1, "Please enter a distance.")
     }),
     z.object({
         type: z.literal("other"),
-        value: z.string().min(1)
+        value: z.string().min(1, "Please enter a value.")
     })
 ]);
 
@@ -73,16 +73,16 @@ function ExerciseFields({ control, index }: { control: any, index: number }) {
         case 'sets_reps':
             return (
                 <>
-                    <FormField control={control} name={`exercises.${index}.metric.sets`} render={({ field }) => (<FormItem><FormControl><Input type="number" placeholder="Sets" {...field} /></FormControl></FormItem>)} />
-                    <FormField control={control} name={`exercises.${index}.metric.reps`} render={({ field }) => (<FormItem><FormControl><Input placeholder="Reps" {...field} /></FormControl></FormItem>)} />
+                    <FormField control={control} name={`exercises.${index}.metric.sets`} render={({ field }) => (<FormItem><FormControl><Input type="number" placeholder="Sets" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={control} name={`exercises.${index}.metric.reps`} render={({ field }) => (<FormItem><FormControl><Input placeholder="Reps" {...field} /></FormControl><FormMessage /></FormItem>)} />
                 </>
             );
         case 'time':
-            return <FormField control={control} name={`exercises.${index}.metric.duration`} render={({ field }) => (<FormItem className="flex-grow"><FormControl><Input placeholder="e.g. 30 minutes" {...field} /></FormControl></FormItem>)} />;
+            return <FormField control={control} name={`exercises.${index}.metric.duration`} render={({ field }) => (<FormItem className="flex-grow"><FormControl><Input placeholder="e.g. 30 minutes" {...field} /></FormControl><FormMessage /></FormItem>)} />;
         case 'distance':
-            return <FormField control={control} name={`exercises.${index}.metric.distance`} render={({ field }) => (<FormItem className="flex-grow"><FormControl><Input placeholder="e.g. 5 km" {...field} /></FormControl></FormItem>)} />;
+            return <FormField control={control} name={`exercises.${index}.metric.distance`} render={({ field }) => (<FormItem className="flex-grow"><FormControl><Input placeholder="e.g. 5 km" {...field} /></FormControl><FormMessage /></FormItem>)} />;
         case 'other':
-            return <FormField control={control} name={`exercises.${index}.metric.value`} render={({ field }) => (<FormItem className="flex-grow"><FormControl><Input placeholder="Enter value" {...field} /></FormControl></FormItem>)} />;
+            return <FormField control={control} name={`exercises.${index}.metric.value`} render={({ field }) => (<FormItem className="flex-grow"><FormControl><Input placeholder="Enter value" {...field} /></FormControl><FormMessage /></FormItem>)} />;
         default:
             return null;
     }
@@ -99,7 +99,7 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
       name: '',
       description: '',
       days: [],
-      exercises: [{ exerciseId: '', metric: { type: 'sets_reps', sets: 3, reps: '8-12' } }],
+      exercises: [{ exerciseId: '', metric: { type: 'sets_reps', sets: '' as any, reps: '' } }],
     },
   });
 
@@ -240,6 +240,7 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
                                         </Button>
                                     </SelectContent>
                                     </Select>
+                                    <FormMessage />
                                 </FormItem>
                                 )}
                             />
@@ -270,7 +271,7 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
                         </div>
                     </div>
                 ))}
-                 <Button type="button" variant="outline" size="sm" onClick={() => append({ exerciseId: '', metric: { type: 'sets_reps', sets: 3, reps: '8-12' } })}>
+                 <Button type="button" variant="outline" size="sm" onClick={() => append({ exerciseId: '', metric: { type: 'sets_reps', sets: '' as any, reps: '' } })}>
                     <PlusCircle className="mr-2 h-4 w-4" /> Add Exercise
                 </Button>
             </div>
