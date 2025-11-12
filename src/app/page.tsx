@@ -3,7 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { routines, exercises } from "@/lib/data";
-import type { Routine } from "@/lib/types";
+import type { Routine, RoutineExercise, Metric } from "@/lib/types";
 import { Dumbbell } from "lucide-react";
 import React from "react";
 
@@ -11,6 +11,21 @@ import React from "react";
 const getTodaysRoutine = (): Routine | undefined => {
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
   return routines.find(routine => routine.days.includes(today));
+};
+
+const formatMetric = (metric: Metric) => {
+  switch (metric.type) {
+    case 'sets_reps':
+      return `${metric.sets} sets x ${metric.reps} reps`;
+    case 'time':
+      return metric.duration;
+    case 'distance':
+      return metric.distance;
+    case 'other':
+      return metric.value;
+    default:
+      return '';
+  }
 };
 
 export default function Home() {
@@ -75,7 +90,7 @@ export default function Home() {
                         className={`flex-1 grid gap-1 cursor-pointer ${completedExercises.has(routineExercise.exerciseId) ? 'text-muted-foreground line-through' : ''}`}
                       >
                         <span className="font-medium">{getExerciseName(routineExercise.exerciseId)}</span>
-                        <span className="text-sm text-muted-foreground">{routineExercise.sets} sets x {routineExercise.reps} reps</span>
+                        <span className="text-sm text-muted-foreground">{formatMetric(routineExercise.metric)}</span>
                       </label>
                       <Dumbbell className="h-5 w-5 text-muted-foreground" />
                     </div>

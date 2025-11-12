@@ -9,10 +9,15 @@ export type Exercise = {
   target: string; // e.g., 'Chest', 'Legs', 'Back'
 };
 
+export type Metric = 
+  | { type: 'sets_reps'; sets: number; reps: string }
+  | { type: 'time'; duration: string } // e.g., '30 minutes'
+  | { type: 'distance'; distance: string } // e.g., '5 km'
+  | { type: 'other'; value: string };
+
 export type RoutineExercise = {
   exerciseId: string;
-  sets: number;
-  reps: string; // e.g., '8-12' or '15'
+  metric: Metric;
 };
 
 export type Routine = {

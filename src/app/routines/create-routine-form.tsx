@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,26 @@ import { Separator } from '@/components/ui/separator';
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
+const metricSchema = z.discriminatedUnion("type", [
+    z.object({
+        type: z.literal("sets_reps"),
+        sets: z.coerce.number().min(1),
+        reps: z.string().min(1)
+    }),
+    z.object({
+        type: z.literal("time"),
+        duration: z.string().min(1)
+    }),
+    z.object({
+        type: z.literal("distance"),
+        distance: z.string().min(1)
+    }),
+    z.object({
+        type: z.literal("other"),
+        value: z.string().min(1)
+    })
+]);
+
 const createRoutineSchema = z.object({
   name: z.string().min(3, 'Routine name must be at least 3 characters.'),
   description: z.string().optional(),
@@ -26,8 +46,7 @@ const createRoutineSchema = z.object({
   }),
   exercises: z.array(z.object({
     exerciseId: z.string().min(1, 'Select an exercise.'),
-    sets: z.coerce.number().min(1),
-    reps: z.string().min(1),
+    metric: metricSchema
   })).min(1, 'Add at least one exercise.'),
 });
 
@@ -36,6 +55,39 @@ type CreateRoutineFormValues = z.infer<typeof createRoutineSchema>;
 interface CreateRoutineFormProps {
     setOpen: (open: boolean) => void;
 }
+
+const metricTypes = [
+    { value: 'sets_reps', label: 'Sets x Reps' },
+    { value: 'time', label: 'Time' },
+    { value: 'distance', label: 'Distance' },
+    { value: 'other', label: 'Other' },
+];
+
+function ExerciseFields({ control, index }: { control: any, index: number }) {
+    const metricType = useWatch({
+        control,
+        name: `exercises.${index}.metric.type`
+    });
+
+    switch (metricType) {
+        case 'sets_reps':
+            return (
+                <>
+                    <FormField control={control} name={`exercises.${index}.metric.sets`} render={({ field }) => (<FormItem><FormControl><Input type="number" placeholder="Sets" {...field} /></FormControl></FormItem>)} />
+                    <FormField control={control} name={`exercises.${index}.metric.reps`} render={({ field }) => (<FormItem><FormControl><Input placeholder="Reps" {...field} /></FormControl></FormItem>)} />
+                </>
+            );
+        case 'time':
+            return <FormField control={control} name={`exercises.${index}.metric.duration`} render={({ field }) => (<FormItem className="flex-grow"><FormControl><Input placeholder="e.g. 30 minutes" {...field} /></FormControl></FormItem>)} />;
+        case 'distance':
+            return <FormField control={control} name={`exercises.${index}.metric.distance`} render={({ field }) => (<FormItem className="flex-grow"><FormControl><Input placeholder="e.g. 5 km" {...field} /></FormControl></FormItem>)} />;
+        case 'other':
+            return <FormField control={control} name={`exercises.${index}.metric.value`} render={({ field }) => (<FormItem className="flex-grow"><FormControl><Input placeholder="Enter value" {...field} /></FormControl></FormItem>)} />;
+        default:
+            return null;
+    }
+}
+
 
 export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
   const [exercises, setExercises] = React.useState<Exercise[]>(initialExercises);
@@ -47,7 +99,7 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
       name: '',
       description: '',
       days: [],
-      exercises: [{ exerciseId: '', sets: 3, reps: '8-12' }],
+      exercises: [{ exerciseId: '', metric: { type: 'sets_reps', sets: 3, reps: '8-12' } }],
     },
   });
 
@@ -158,46 +210,67 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
             <div className="space-y-2">
                 <FormLabel>Exercises</FormLabel>
                 {fields.map((field, index) => (
-                    <div key={field.id} className="flex gap-2 items-end p-2 border rounded-lg">
-                        <FormField
-                            control={form.control}
-                            name={`exercises.${index}.exerciseId`}
-                            render={({ field }) => (
-                            <FormItem className="flex-grow">
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                    <SelectTrigger>
-                                    <SelectValue placeholder="Exercise" />
-                                    </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {exercises.map(ex => <SelectItem key={ex.id} value={ex.id}>{ex.name}</SelectItem>)}
-                                    <Separator className="my-1" />
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        className="w-full justify-start p-2 text-sm"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            setAddExerciseOpen(true);
-                                        }}
-                                    >
-                                        <PlusCircle className="mr-2 h-4 w-4" />
-                                        Add new exercise
-                                    </Button>
-                                </SelectContent>
-                                </Select>
-                            </FormItem>
-                            )}
-                        />
-                        <FormField control={form.control} name={`exercises.${index}.sets`} render={({ field }) => (<FormItem><FormControl><Input type="number" placeholder="Sets" {...field} /></FormControl></FormItem>)} />
-                        <FormField control={form.control} name={`exercises.${index}.reps`} render={({ field }) => (<FormItem><FormControl><Input placeholder="Reps" {...field} /></FormControl></FormItem>)} />
-                        <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
+                    <div key={field.id} className="flex flex-col gap-2 p-3 border rounded-lg">
+                        <div className="flex gap-2 items-end">
+                            <FormField
+                                control={form.control}
+                                name={`exercises.${index}.exerciseId`}
+                                render={({ field }) => (
+                                <FormItem className="flex-grow">
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                        <SelectValue placeholder="Exercise" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {exercises.map(ex => <SelectItem key={ex.id} value={ex.id}>{ex.name}</SelectItem>)}
+                                        <Separator className="my-1" />
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            className="w-full justify-start p-2 text-sm"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                setAddExerciseOpen(true);
+                                            }}
+                                        >
+                                            <PlusCircle className="mr-2 h-4 w-4" />
+                                            Add new exercise
+                                        </Button>
+                                    </SelectContent>
+                                    </Select>
+                                </FormItem>
+                                )}
+                            />
+                             <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </div>
+                        <div className="flex gap-2 items-end">
+                             <FormField
+                                control={form.control}
+                                name={`exercises.${index}.metric.type`}
+                                render={({ field }) => (
+                                <FormItem>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger className="w-[120px]">
+                                            <SelectValue placeholder="Metric" />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {metricTypes.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </FormItem>
+                                )}
+                            />
+                            <ExerciseFields control={form.control} index={index} />
+                        </div>
                     </div>
                 ))}
-                 <Button type="button" variant="outline" size="sm" onClick={() => append({ exerciseId: '', sets: 3, reps: '8-12' })}>
+                 <Button type="button" variant="outline" size="sm" onClick={() => append({ exerciseId: '', metric: { type: 'sets_reps', sets: 3, reps: '8-12' } })}>
                     <PlusCircle className="mr-2 h-4 w-4" /> Add Exercise
                 </Button>
             </div>

@@ -8,9 +8,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { exercises, routines } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import type { Routine } from '@/lib/types';
+import type { Routine, Metric } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
-import { Dumbbell, PlusCircle, CalendarDays, BarChart } from 'lucide-react';
+import { Dumbbell, PlusCircle, CalendarDays } from 'lucide-react';
 import { CreateRoutineForm } from './create-routine-form';
 
 const getImageUrl = (imageId: string) => {
@@ -22,6 +22,21 @@ const getImageHint = (imageId: string) => {
 const getExerciseName = (exerciseId: string) => {
   return exercises.find(ex => ex.id === exerciseId)?.name || 'Unknown Exercise';
 }
+
+const formatMetric = (metric: Metric) => {
+  switch (metric.type) {
+    case 'sets_reps':
+      return `${metric.sets} x ${metric.reps}`;
+    case 'time':
+      return metric.duration;
+    case 'distance':
+      return metric.distance;
+    case 'other':
+      return metric.value;
+    default:
+      return '';
+  }
+};
 
 function RoutineDetailsDialog({ routine }: { routine: Routine }) {
   return (
@@ -40,7 +55,7 @@ function RoutineDetailsDialog({ routine }: { routine: Routine }) {
             {routine.exercises.map(ex => (
               <li key={ex.exerciseId} className="flex justify-between items-center text-sm p-2 bg-secondary rounded-md">
                 <span>{getExerciseName(ex.exerciseId)}</span>
-                <span className="text-muted-foreground">{ex.sets} x {ex.reps}</span>
+                <span className="text-muted-foreground">{formatMetric(ex.metric)}</span>
               </li>
             ))}
           </ul>
