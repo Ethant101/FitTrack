@@ -1,7 +1,10 @@
+'use client';
+
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProgressChart } from "./progress-chart";
-import { WorkoutSuggestions } from "./workout-suggestions";
 import { BrainCircuit, LineChart } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function ProgressPage() {
   return (
@@ -37,7 +40,12 @@ export default function ProgressPage() {
             </div>
         </CardHeader>
         <CardContent>
-            <WorkoutSuggestions />
+            <p className="text-sm text-muted-foreground mb-4">
+              Our AI Coach can analyze your workout data to provide personalized tips and suggestions.
+            </p>
+            <Button asChild>
+                <Link href="/coach">Go to AI Coach</Link>
+            </Button>
         </CardContent>
       </Card>
     </div>

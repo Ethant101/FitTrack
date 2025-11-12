@@ -19,7 +19,8 @@ import {
   Dumbbell, 
   LineChart,
   User,
-  Settings
+  Settings,
+  BrainCircuit
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Button } from '../ui/button';
@@ -29,6 +30,7 @@ const links = [
   { href: '/log-workout', label: 'Log Workout', icon: ClipboardList },
   { href: '/routines', label: 'Routines', icon: Dumbbell },
   { href: '/progress', label: 'Progress', icon: LineChart },
+  { href: '/coach', label: 'AI Coach', icon: BrainCircuit },
 ];
 
 export function SidebarNav() {
