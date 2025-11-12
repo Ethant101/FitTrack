@@ -10,8 +10,11 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from '@/hooks/use-toast';
-import { exercises } from '@/lib/data';
+import { exercises as initialExercises } from '@/lib/data';
 import { PlusCircle, Trash2 } from 'lucide-react';
+import { AddExerciseDialog } from './add-exercise-dialog';
+import type { Exercise } from '@/lib/types';
+import { Separator } from '@/components/ui/separator';
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -35,6 +38,9 @@ interface CreateRoutineFormProps {
 }
 
 export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
+  const [exercises, setExercises] = React.useState<Exercise[]>(initialExercises);
+  const [isAddExerciseOpen, setAddExerciseOpen] = React.useState(false);
+
   const form = useForm<CreateRoutineFormValues>({
     resolver: zodResolver(createRoutineSchema),
     defaultValues: {
@@ -49,6 +55,14 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
     control: form.control,
     name: "exercises",
   });
+  
+  const handleAddExercise = (newExercise: Exercise) => {
+    setExercises(prev => [...prev, newExercise]);
+    toast({
+        title: 'Exercise Added!',
+        description: `"${newExercise.name}" is now available in the list.`
+    })
+  };
 
   function onSubmit(data: CreateRoutineFormValues) {
     toast({
@@ -61,6 +75,7 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
   }
 
   return (
+    <>
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 mt-4 h-full flex flex-col">
         <div className="space-y-4 flex-grow overflow-y-auto pr-4">
@@ -157,6 +172,19 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
                                 </FormControl>
                                 <SelectContent>
                                     {exercises.map(ex => <SelectItem key={ex.id} value={ex.id}>{ex.name}</SelectItem>)}
+                                    <Separator className="my-1" />
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        className="w-full justify-start p-2 text-sm"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            setAddExerciseOpen(true);
+                                        }}
+                                    >
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Add new exercise
+                                    </Button>
                                 </SelectContent>
                                 </Select>
                             </FormItem>
@@ -180,5 +208,11 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
         </div>
       </form>
     </Form>
+    <AddExerciseDialog 
+        open={isAddExerciseOpen}
+        setOpen={setAddExerciseOpen}
+        onExerciseAdd={handleAddExercise}
+    />
+    </>
   );
 }
