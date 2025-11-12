@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-image",
+      "description": "A person lifting weights in a modern gym setting.",
+      "imageUrl": "https://images.unsplash.com/photo-1692369608191-005af0051fe2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxneW0lMjB3b3Jrb3V0fGVufDB8fHx8MTc2Mjg5NjczMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gym workout"
+    },
+    {
+      "id": "progress-chart-bg",
+      "description": "A silhouette of a runner against a sunset.",
+      "imageUrl": "https://images.unsplash.com/photo-1533557536234-58d2883d8d20?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxydW5uaW5nJTIwc3Vuc2V0fGVufDB8fHx8MTc2MjkyMDg2N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "running sunset"
+    },
+    {
+      "id": "routine-builder-bg",
+      "description": "A flat lay of gym equipment like dumbbells, a towel, and a water bottle.",
+      "imageUrl": "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxneW0lMjBlcXVpcG1lbnR8ZW58MHx8fHwxNzYyODM4NTE4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gym equipment"
+    },
+    {
+      "id": "upper-body-workout",
+      "description": "A person doing a bench press.",
+      "imageUrl": "https://images.unsplash.com/photo-1652363722833-509b3aac287b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiZW5jaCUyMHByZXNzfGVufDB8fHx8MTc2Mjg2NDk4OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bench press"
+    },
+    {
+      "id": "lower-body-workout",
+      "description": "Someone doing squats with a barbell.",
+      "imageUrl": "https://images.unsplash.com/photo-1734668472891-d0db317186cb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c3F1YXRzJTIwd29ya291dHxlbnwwfHx8fDE3NjI5MjA4Njd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "squats workout"
+    },
+    {
+      "id": "cardio-workout",
+      "description": "A person running on a treadmill.",
+      "imageUrl": "https://images.unsplash.com/photo-1637712901929-a30440e1bb28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx0cmVhZG1pbGwlMjBydW5uaW5nfGVufDB8fHx8MTc2MjgyMzg5OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "treadmill running"
+    }
+  ]
 }

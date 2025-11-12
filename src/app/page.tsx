@@ -1,3 +1,91 @@
+'use client';
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { routines, exercises } from "@/lib/data";
+import type { Routine } from "@/lib/types";
+import { Dumbbell } from "lucide-react";
+import React from "react";
+
+// Helper to get today's routine
+const getTodaysRoutine = (): Routine | undefined => {
+  const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+  return routines.find(routine => routine.days.includes(today));
+};
+
 export default function Home() {
-  return <></>;
+  const [todaysRoutine] = React.useState<Routine | undefined>(getTodaysRoutine());
+  const [completedExercises, setCompletedExercises] = React.useState<Set<string>>(new Set());
+
+  const handleCheckChange = (exerciseId: string, checked: boolean) => {
+    setCompletedExercises(prev => {
+      const newSet = new Set(prev);
+      if (checked) {
+        newSet.add(exerciseId);
+      } else {
+        newSet.delete(exerciseId);
+      }
+      return newSet;
+    });
+  };
+
+  const getExerciseName = (exerciseId: string) => {
+    return exercises.find(ex => ex.id === exerciseId)?.name || "Unknown Exercise";
+  }
+
+  const progress = todaysRoutine ? (completedExercises.size / todaysRoutine.exercises.length) * 100 : 0;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header>
+        <h1 className="text-3xl font-bold tracking-tight text-primary">Good Morning!</h1>
+        <p className="text-muted-foreground">Here is your workout for today. Let's get it done!</p>
+      </header>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{todaysRoutine?.name || "No Routine Today"}</CardTitle>
+          <CardDescription>
+            {todaysRoutine ? "Check off exercises as you complete them." : "Enjoy your rest day or log a custom workout."}
+          </CardDescription>
+        </CardHeader>
+        {todaysRoutine && (
+          <CardContent>
+            <div className="space-y-4">
+              <div className="w-full bg-secondary rounded-full h-2.5">
+                <div 
+                  className="bg-primary h-2.5 rounded-full transition-all duration-500" 
+                  style={{ width: `${progress}%` }}
+                ></div>
+              </div>
+              <ul className="space-y-3">
+                {todaysRoutine.exercises.map((routineExercise) => (
+                  <li key={routineExercise.exerciseId}>
+                    <div
+                      className={`flex items-center gap-4 p-4 rounded-lg transition-colors ${completedExercises.has(routineExercise.exerciseId) ? 'bg-secondary' : 'bg-background'}`}
+                    >
+                      <Checkbox
+                        id={routineExercise.exerciseId}
+                        checked={completedExercises.has(routineExercise.exerciseId)}
+                        onCheckedChange={(checked) => handleCheckChange(routineExercise.exerciseId, !!checked)}
+                        aria-label={`Mark ${getExerciseName(routineExercise.exerciseId)} as complete`}
+                      />
+                      <label 
+                        htmlFor={routineExercise.exerciseId}
+                        className={`flex-1 grid gap-1 cursor-pointer ${completedExercises.has(routineExercise.exerciseId) ? 'text-muted-foreground line-through' : ''}`}
+                      >
+                        <span className="font-medium">{getExerciseName(routineExercise.exerciseId)}</span>
+                        <span className="text-sm text-muted-foreground">{routineExercise.sets} sets x {routineExercise.reps} reps</span>
+                      </label>
+                      <Dumbbell className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </CardContent>
+        )}
+      </Card>
+    </div>
+  );
 }
