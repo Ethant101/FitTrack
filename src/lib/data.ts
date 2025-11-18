@@ -5,7 +5,7 @@ export const exercises: Exercise[] = [
   { id: 'ex2', name: 'Squat', target: 'Legs' },
   { id: 'ex3', name: 'Deadlift', target: 'Back' },
   { id: 'ex4', name: 'Overhead Press', target: 'Shoulders' },
-  { id: 'ex5', name: 'Barbell Row', target: 'Back' },
+  { id: 'ex5', name: 'Barbell Curl', target: 'Back' },
   { id: 'ex6', name: 'Pull Ups', target: 'Back' },
   { id: 'ex7', name: 'Leg Press', target: 'Legs' },
   { id: 'ex8', name: 'Bicep Curls', target: 'Arms' },
