@@ -50,10 +50,13 @@ describe('RoutinesPage and CreateRoutineForm', () => {
     await user.click(squatOption);
     
     // Fill in metrics for the exercise
-    const setsInput = screen.getByPlaceholderText('Sets');
-    const repsInput = screen.getByPlaceholderText('Reps');
-    await user.type(setsInput, '3');
-    await user.type(repsInput, '8-12');
+    await waitFor(async () => {
+      const setsInput = screen.getByPlaceholderText('Sets');
+      const repsInput = screen.getByPlaceholderText('Reps');
+      await user.type(setsInput, '3');
+      await user.type(repsInput, '8-12');
+    });
+
 
     // 3. Submit the form
     const saveButton = screen.getByRole('button', { name: 'Save Routine' });

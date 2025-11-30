@@ -41,13 +41,16 @@ describe('LogWorkoutPage', () => {
     await user.click(benchPressOption);
 
     // 2. Fill in the form
-    const weightInput = screen.getByLabelText('Weight (lbs)');
-    const repsInput = screen.getByLabelText('Reps');
-    
-    await user.clear(weightInput);
-    await user.type(weightInput, '225');
-    await user.clear(repsInput);
-    await user.type(repsInput, '5');
+    await waitFor(async () => {
+        const weightInput = screen.getByLabelText('Weight (lbs)');
+        const repsInput = screen.getByLabelText('Reps');
+        
+        await user.clear(weightInput);
+        await user.type(weightInput, '225');
+        await user.clear(repsInput);
+        await user.type(repsInput, '5');
+    });
+
 
     // 3. Submit the form
     const submitButton = screen.getByRole('button', { name: 'Log Workout' });
@@ -81,20 +84,22 @@ describe('LogWorkoutPage', () => {
     const runningOption = await screen.findByText('Treadmill Run');
     await user.click(runningOption);
 
-    // Assert that weight/reps fields are gone and distance/time are present
-    expect(screen.queryByLabelText('Weight (lbs)')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('Reps')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Distance (miles)')).toBeInTheDocument();
-    expect(screen.getByLabelText('Time (minutes)')).toBeInTheDocument();
+    await waitFor(async () => {
+        // Assert that weight/reps fields are gone and distance/time are present
+        expect(screen.queryByLabelText('Weight (lbs)')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('Reps')).not.toBeInTheDocument();
+        expect(screen.getByLabelText('Distance (miles)')).toBeInTheDocument();
+        expect(screen.getByLabelText('Time (minutes)')).toBeInTheDocument();
 
-    // Log the workout
-    const distanceInput = screen.getByLabelText('Distance (miles)');
-    const timeInput = screen.getByLabelText('Time (minutes)');
+        // Log the workout
+        const distanceInput = screen.getByLabelText('Distance (miles)');
+        const timeInput = screen.getByLabelText('Time (minutes)');
 
-    await user.clear(distanceInput);
-    await user.type(distanceInput, '3');
-    await user.clear(timeInput);
-    await user.type(timeInput, '30');
+        await user.clear(distanceInput);
+        await user.type(distanceInput, '3');
+        await user.clear(timeInput);
+        await user.type(timeInput, '30');
+    });
 
     const submitButton = screen.getByRole('button', { name: 'Log Workout' });
     await user.click(submitButton);
