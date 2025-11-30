@@ -6,7 +6,7 @@ if (typeof window !== 'undefined' && !window.PointerEvent) {
     window.PointerEvent = PointerEvent as any;
 }
 
-// JSDOM doesn't implement hasPointerCapture
+// JSDOM doesn't implement hasPointerCapture, releasePointerCapture and setPointerCapture
 if (typeof Element.prototype.hasPointerCapture === 'undefined') {
   Element.prototype.hasPointerCapture = () => false;
 }
