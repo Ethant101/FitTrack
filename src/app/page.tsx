@@ -2,10 +2,11 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { routines, exercises } from "@/lib/data";
-import type { Routine, RoutineExercise, Metric } from "@/lib/types";
+import { routines, exercises, workoutLogs as initialWorkoutLogs } from "@/lib/data";
+import type { Routine, Metric, WorkoutLog } from "@/lib/types";
 import { Dumbbell } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { format } from "date-fns";
 
 // Helper to get today's routine
 const getTodaysRoutine = (): Routine | undefined => {
@@ -27,6 +28,53 @@ const formatMetric = (metric: Metric) => {
       return '';
   }
 };
+
+function RecentActivity() {
+  const [recentLogs, setRecentLogs] = useState<WorkoutLog[]>([]);
+
+  useEffect(() => {
+    try {
+      const storedLogs = localStorage.getItem('workoutLogs');
+      const allLogs = storedLogs ? JSON.parse(storedLogs) : initialWorkoutLogs;
+      // Sort by date descending and take the last 5
+      const sorted = allLogs.sort((a: WorkoutLog, b: WorkoutLog) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      setRecentLogs(sorted.slice(0, 5));
+    } catch (error) {
+      console.error("Failed to parse workout logs from localStorage", error);
+      setRecentLogs(initialWorkoutLogs.slice(0,5));
+    }
+  }, []);
+
+  if (recentLogs.length === 0) {
+    return null;
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Recent Activity</CardTitle>
+        <CardDescription>Your last few logged workouts.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ul className="space-y-3">
+          {recentLogs.map((log) => (
+            <li key={log.id}>
+              <div className="flex items-center gap-4 p-4 rounded-lg bg-secondary">
+                <Dumbbell className="h-5 w-5 text-muted-foreground" />
+                <div className="flex-1 grid gap-1">
+                  <span className="font-medium">{log.exerciseName}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {format(new Date(log.date), "MMMM d, yyyy")}
+                  </span>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function Home() {
   const [todaysRoutine, setTodaysRoutine] = useState<Routine | undefined>(undefined);
@@ -70,6 +118,8 @@ export default function Home() {
         <h1 className="text-3xl font-bold tracking-tight text-primary">Good Morning!</h1>
         <p className="text-muted-foreground">Here is your workout for today. Let's get it done!</p>
       </header>
+
+      <RecentActivity />
 
       <Card>
         <CardHeader>

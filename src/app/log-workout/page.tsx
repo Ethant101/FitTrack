@@ -16,10 +16,10 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { exercises } from "@/lib/data";
+import { exercises, workoutLogs as initialWorkoutLogs } from "@/lib/data";
 import { PlusCircle, Trash2 } from "lucide-react";
 import React from "react";
-import type { Exercise } from "@/lib/types";
+import type { Exercise, WorkoutLog } from "@/lib/types";
 
 const setsRepsSchema = z.object({
   reps: z.coerce.number().min(1, 'Reps must be at least 1.'),
@@ -174,12 +174,29 @@ export default function LogWorkoutPage() {
 
   function onSubmit(data: LogWorkoutFormValues) {
     const exerciseName = exercises.find(ex => ex.id === data.exerciseId)?.name || "Unknown Exercise";
+    
+    const newLog: WorkoutLog = {
+      id: `log${Date.now()}`,
+      exerciseName: exerciseName,
+      date: new Date().toISOString(),
+      // This is a simplified conversion, a real app might handle this more robustly
+      sets: data.sets || [], 
+    };
+
+    try {
+      const storedLogs = localStorage.getItem('workoutLogs');
+      const allLogs = storedLogs ? JSON.parse(storedLogs) : initialWorkoutLogs;
+      allLogs.push(newLog);
+      localStorage.setItem('workoutLogs', JSON.stringify(allLogs));
+    } catch (error) {
+      console.error("Failed to save workout log to localStorage", error);
+    }
+
     toast({
       title: "Workout Logged!",
       description: `You've successfully logged your workout for ${exerciseName}.`,
     });
-    console.log(data);
-    // In a real app, you'd send this data to your server.
+    form.reset();
   }
 
   return (
@@ -216,7 +233,7 @@ export default function LogWorkoutPage() {
               )}
             />
 
-            <PerformanceFields control={form.control} metricType={selectedExercise?.metric as any} />
+            {selectedExercise && <PerformanceFields control={form.control} metricType={selectedExercise?.metric as any} />}
 
             <Button type="submit">Log Workout</Button>
           </form>
