@@ -16,11 +16,13 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { Exercise } from '@/lib/types';
+import type { Exercise, MetricType } from '@/lib/types';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 const exerciseSchema = z.object({
   name: z.string().min(2, 'Exercise name must be at least 2 characters.'),
   target: z.string().min(1, 'Please select a target muscle group.'),
+  metric: z.enum(['sets_reps', 'distance_time', 'time', 'other']),
 });
 
 type ExerciseFormValues = z.infer<typeof exerciseSchema>;
@@ -42,19 +44,29 @@ const targetMuscleGroups = [
     'Other'
 ];
 
+const metricOptions: { value: MetricType, label: string }[] = [
+    { value: 'sets_reps', label: 'Sets & Reps' },
+    { value: 'distance_time', label: 'Distance & Time' },
+    { value: 'time', label: 'Time only' },
+    { value: 'other', label: 'Other' },
+];
+
 export function AddExerciseDialog({ open, setOpen, onExerciseAdd }: AddExerciseDialogProps) {
   const form = useForm<ExerciseFormValues>({
     resolver: zodResolver(exerciseSchema),
     defaultValues: {
       name: '',
       target: '',
+      metric: 'sets_reps',
     },
   });
 
   const onSubmit = (data: ExerciseFormValues) => {
     const newExercise: Exercise = {
       id: `ex${Date.now()}`,
-      ...data,
+      name: data.name,
+      target: data.target,
+      metric: data.metric as MetricType,
     };
     onExerciseAdd(newExercise);
     setOpen(false);
@@ -109,6 +121,36 @@ export function AddExerciseDialog({ open, setOpen, onExerciseAdd }: AddExerciseD
                 </FormItem>
               )}
             />
+
+            <FormField
+              control={form.control}
+              name="metric"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel>How should this exercise be measured?</FormLabel>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex flex-col space-y-1"
+                    >
+                      {metricOptions.map(option => (
+                        <FormItem key={option.value} className="flex items-center space-x-3 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value={option.value} />
+                          </FormControl>
+                          <FormLabel className="font-normal">
+                            {option.label}
+                          </FormLabel>
+                        </FormItem>
+                      ))}
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
               <Button type="submit">Add Exercise</Button>

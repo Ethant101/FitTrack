@@ -1,16 +1,16 @@
 import type { Exercise, Routine, WorkoutLog } from './types';
 
 export const exercises: Exercise[] = [
-  { id: 'ex1', name: 'Bench Press', target: 'Chest' },
-  { id: 'ex2', name: 'Squat', target: 'Legs' },
-  { id: 'ex3', name: 'Deadlift', target: 'Back' },
-  { id: 'ex4', name: 'Overhead Press', target: 'Shoulders' },
-  { id: 'ex5', name: 'Barbell Curl', target: 'Back' },
-  { id: 'ex6', name: 'Pull Ups', target: 'Back' },
-  { id: 'ex7', name: 'Leg Press', target: 'Legs' },
-  { id: 'ex8', name: 'Bicep Curls', target: 'Arms' },
-  { id: 'ex9', name: 'Tricep Dips', target: 'Arms' },
-  { id: 'ex10', name: 'Treadmill Run', target: 'Cardio' },
+  { id: 'ex1', name: 'Bench Press', target: 'Chest', metric: 'sets_reps' },
+  { id: 'ex2', name: 'Squat', target: 'Legs', metric: 'sets_reps' },
+  { id: 'ex3', name: 'Deadlift', target: 'Back', metric: 'sets_reps' },
+  { id: 'ex4', name: 'Overhead Press', target: 'Shoulders', metric: 'sets_reps' },
+  { id: 'ex5', name: 'Barbell Curl', target: 'Back', metric: 'sets_reps' },
+  { id: 'ex6', name: 'Pull Ups', target: 'Back', metric: 'sets_reps' },
+  { id: 'ex7', name: 'Leg Press', target: 'Legs', metric: 'sets_reps' },
+  { id: 'ex8', name: 'Bicep Curls', target: 'Arms', metric: 'sets_reps' },
+  { id: 'ex9', name: 'Tricep Dips', target: 'Arms', metric: 'sets_reps' },
+  { id: 'ex10', name: 'Treadmill Run', target: 'Cardio', metric: 'distance_time' },
 ];
 
 export const routines: Routine[] = [

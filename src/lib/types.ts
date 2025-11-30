@@ -3,10 +3,13 @@ export type Set = {
   weight: number;
 };
 
+export type MetricType = 'sets_reps' | 'time' | 'distance' | 'other';
+
 export type Exercise = {
   id: string;
   name: string;
   target: string; // e.g., 'Chest', 'Legs', 'Back'
+  metric: MetricType;
 };
 
 export type Metric = 
