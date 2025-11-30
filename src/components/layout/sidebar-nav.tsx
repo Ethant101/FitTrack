@@ -33,6 +33,9 @@ const links = [
   { href: '/coach', label: 'AI Coach', icon: BrainCircuit },
 ];
 
+/**
+ * Renders the main sidebar navigation menu.
+ */
 export function SidebarNav() {
   const pathname = usePathname();
 

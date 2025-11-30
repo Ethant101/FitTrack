@@ -4,6 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { WorkoutSuggestions } from "@/app/progress/workout-suggestions";
 import { BrainCircuit } from "lucide-react";
 
+/**
+ * Renders the AI Workout Coach page, providing personalized workout suggestions.
+ */
 export default function CoachPage() {
   return (
     <div className="space-y-8">

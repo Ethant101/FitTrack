@@ -13,16 +13,38 @@ import { Badge } from '@/components/ui/badge';
 import { Dumbbell, PlusCircle, CalendarDays } from 'lucide-react';
 import { CreateRoutineForm } from './create-routine-form';
 
+/**
+ * Retrieves the URL for a given placeholder image ID.
+ * @param {string} imageId - The ID of the placeholder image.
+ * @returns {string} The URL of the image.
+ */
 const getImageUrl = (imageId: string) => {
   return PlaceHolderImages.find(img => img.id === imageId)?.imageUrl || 'https://picsum.photos/seed/placeholder/400/300';
 }
+
+/**
+ * Retrieves the AI hint for a given placeholder image ID.
+ * @param {string} imageId - The ID of the placeholder image.
+ * @returns {string} The AI hint for the image.
+ */
 const getImageHint = (imageId: string) => {
   return PlaceHolderImages.find(img => img.id === imageId)?.imageHint || 'workout';
 }
+
+/**
+ * Retrieves the name of an exercise by its ID.
+ * @param {string} exerciseId - The ID of the exercise.
+ * @returns {string} The name of the exercise or "Unknown Exercise".
+ */
 const getExerciseName = (exerciseId: string) => {
   return exercises.find(ex => ex.id === exerciseId)?.name || 'Unknown Exercise';
 }
 
+/**
+ * Formats an exercise metric into a human-readable string.
+ * @param {Metric} metric - The metric object to format.
+ * @returns {string} The formatted metric string.
+ */
 const formatMetric = (metric: Metric) => {
   switch (metric.type) {
     case 'sets_reps':
@@ -38,6 +60,11 @@ const formatMetric = (metric: Metric) => {
   }
 };
 
+/**
+ * A dialog component that displays the details of a workout routine.
+ * @param {object} props - The props for the component.
+ * @param {Routine} props.routine - The routine to display details for.
+ */
 function RoutineDetailsDialog({ routine }: { routine: Routine }) {
   return (
     <Dialog>
@@ -65,6 +92,9 @@ function RoutineDetailsDialog({ routine }: { routine: Routine }) {
   );
 }
 
+/**
+ * Renders the page for managing and creating workout routines.
+ */
 export default function RoutinesPage() {
     const [openSheet, setOpenSheet] = React.useState(false);
   return (

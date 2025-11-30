@@ -10,6 +10,9 @@ import {
   ToastViewport,
 } from "@/components/ui/toast"
 
+/**
+ * Renders toasts from the useToast hook.
+ */
 export function Toaster() {
   const { toasts } = useToast()
 

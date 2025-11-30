@@ -8,6 +8,12 @@ export const metadata: Metadata = {
   description: 'Track your workout routines and progress with AI-powered insights.',
 };
 
+/**
+ * The root layout for the entire application.
+ * @param {object} props - The props for the component.
+ * @param {React.ReactNode} props.children - The child components to render.
+ * @returns {JSX.Element} The root layout component.
+ */
 export default function RootLayout({
   children,
 }: Readonly<{

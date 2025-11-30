@@ -40,7 +40,13 @@ const logWorkoutSchema = z.object({
 
 type LogWorkoutFormValues = z.infer<typeof logWorkoutSchema>;
 
-
+/**
+ * Renders form fields for distance and time based on the selected exercise metric.
+ * @param {object} props - The props for the component.
+ * @param {any} props.control - The react-hook-form control object.
+ * @param {'sets_reps' | 'distance_time'} [props.metricType] - The type of metric to display fields for.
+ * @returns {JSX.Element | null} The performance fields component.
+ */
 function PerformanceFields({ control, metricType }: { control: any, metricType?: 'sets_reps' | 'distance_time' }) {
     if (metricType === 'distance_time') {
         return (
@@ -79,6 +85,12 @@ function PerformanceFields({ control, metricType }: { control: any, metricType?:
     return <SetsRepsFields control={control} />
 }
 
+/**
+ * Renders form fields for sets and reps, allowing dynamic addition and removal of sets.
+ * @param {object} props - The props for the component.
+ * @param {any} props.control - The react-hook-form control object.
+ * @returns {JSX.Element} The sets and reps fields component.
+ */
 function SetsRepsFields({ control }: { control: any }) {
     const { fields, append, remove } = useFieldArray({
         control: control,
@@ -136,7 +148,9 @@ function SetsRepsFields({ control }: { control: any }) {
     )
 }
 
-
+/**
+ * Renders the page for logging a single workout session.
+ */
 export default function LogWorkoutPage() {
   const [selectedExercise, setSelectedExercise] = React.useState<Exercise | undefined>();
   
@@ -171,7 +185,10 @@ export default function LogWorkoutPage() {
 
   }, [exerciseId, form]);
 
-
+  /**
+   * Handles form submission, saves the new workout log, and displays a success toast.
+   * @param {LogWorkoutFormValues} data - The validated form data.
+   */
   function onSubmit(data: LogWorkoutFormValues) {
     const exerciseName = exercises.find(ex => ex.id === data.exerciseId)?.name || "Unknown Exercise";
     

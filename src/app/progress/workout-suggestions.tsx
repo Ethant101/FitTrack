@@ -6,11 +6,17 @@ import { getPersonalizedWorkoutSuggestions, WorkoutHistory, WorkoutSuggestions }
 import { workoutLogs } from '@/lib/data';
 import { Loader2, Lightbulb } from 'lucide-react';
 
+/**
+ * A component that allows users to get personalized workout suggestions from an AI coach.
+ */
 export function WorkoutSuggestions() {
   const [suggestions, setSuggestions] = useState<WorkoutSuggestions | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  /**
+   * Fetches personalized workout suggestions from the AI flow.
+   */
   const handleGetSuggestions = async () => {
     setIsLoading(true);
     setError(null);

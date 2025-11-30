@@ -18,7 +18,12 @@ import {
 import { workoutLogs } from "@/lib/data";
 import { format } from "date-fns";
 
-// Epley formula for 1RM estimation
+/**
+ * Estimates the one-rep max (1RM) using the Epley formula.
+ * @param {number} weight - The weight lifted.
+ * @param {number} reps - The number of repetitions performed.
+ * @returns {number} The estimated one-rep max.
+ */
 const estimateOneRepMax = (weight: number, reps: number) => {
     if (reps === 1) return weight;
     return Math.round(weight * (1 + reps / 30));
@@ -47,6 +52,9 @@ const chartConfig = {
   },
 };
 
+/**
+ * Renders a bar chart visualizing the user's estimated one-rep max for Bench Press over time.
+ */
 export function ProgressChart() {
     if (chartData.length === 0) {
         return <p className="text-muted-foreground">Not enough data to display chart. Log some workouts!</p>

@@ -1,5 +1,11 @@
 import { cn } from "@/lib/utils";
 
+/**
+ * Renders the FitTrack application logo as an SVG.
+ * @param {object} props - The props for the component.
+ * @param {string} [props.className] - Optional CSS classes to apply to the logo.
+ * @returns {JSX.Element} The logo component.
+ */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg

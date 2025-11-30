@@ -51,6 +51,10 @@ const metricOptions: { value: MetricType, label: string }[] = [
     { value: 'other', label: 'Other' },
 ];
 
+/**
+ * A dialog component for adding a new custom exercise.
+ * @param {AddExerciseDialogProps} props - The props for the component.
+ */
 export function AddExerciseDialog({ open, setOpen, onExerciseAdd }: AddExerciseDialogProps) {
   const form = useForm<ExerciseFormValues>({
     resolver: zodResolver(exerciseSchema),
@@ -61,6 +65,10 @@ export function AddExerciseDialog({ open, setOpen, onExerciseAdd }: AddExerciseD
     },
   });
 
+  /**
+   * Handles form submission, creates a new exercise object, and calls the onExerciseAdd callback.
+   * @param {ExerciseFormValues} data - The validated form data.
+   */
   const onSubmit = (data: ExerciseFormValues) => {
     const newExercise: Exercise = {
       id: `ex${Date.now()}`,

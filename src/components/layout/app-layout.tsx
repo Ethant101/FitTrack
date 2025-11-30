@@ -2,6 +2,12 @@ import React from 'react';
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset } from '@/components/ui/sidebar';
 import { SidebarNav } from './sidebar-nav';
 
+/**
+ * The main layout for the application, including the sidebar and main content area.
+ * @param {object} props - The props for the component.
+ * @param {React.ReactNode} props.children - The child components to render within the layout.
+ * @returns {JSX.Element} The application layout component.
+ */
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>

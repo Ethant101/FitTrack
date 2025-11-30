@@ -8,12 +8,20 @@ import { Dumbbell } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { format } from "date-fns";
 
-// Helper to get today's routine
+/**
+ * Gets the workout routine scheduled for the current day.
+ * @returns {Routine | undefined} The routine for today, or undefined if no routine is scheduled.
+ */
 const getTodaysRoutine = (): Routine | undefined => {
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
   return routines.find(routine => routine.days.includes(today));
 };
 
+/**
+ * Formats an exercise metric into a human-readable string.
+ * @param {Metric} metric - The metric object to format.
+ * @returns {string} The formatted metric string.
+ */
 const formatMetric = (metric: Metric) => {
   switch (metric.type) {
     case 'sets_reps':
@@ -29,6 +37,9 @@ const formatMetric = (metric: Metric) => {
   }
 };
 
+/**
+ * Displays a list of the user's most recent workout logs.
+ */
 function RecentActivity() {
   const [recentLogs, setRecentLogs] = useState<WorkoutLog[]>([]);
 
@@ -76,16 +87,25 @@ function RecentActivity() {
   );
 }
 
+/**
+ * Renders the main dashboard page, displaying today's routine and recent activity.
+ */
 export default function Home() {
   const [todaysRoutine, setTodaysRoutine] = useState<Routine | undefined>(undefined);
   const [completedExercises, setCompletedExercises] = useState<Set<string>>(new Set());
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    // Fetches today's routine and marks the component as client-side rendered.
     setTodaysRoutine(getTodaysRoutine());
     setIsClient(true);
   }, []);
 
+  /**
+   * Handles changes to the completed status of an exercise.
+   * @param {string} exerciseId - The ID of the exercise being updated.
+   * @param {boolean} checked - The new completed status.
+   */
   const handleCheckChange = (exerciseId: string, checked: boolean) => {
     setCompletedExercises(prev => {
       const newSet = new Set(prev);
@@ -97,7 +117,12 @@ export default function Home() {
       return newSet;
     });
   };
-
+  
+  /**
+   * Retrieves the name of an exercise by its ID.
+   * @param {string} exerciseId - The ID of the exercise.
+   * @returns {string} The name of the exercise or "Unknown Exercise".
+   */
   const getExerciseName = (exerciseId: string) => {
     return exercises.find(ex => ex.id === exerciseId)?.name || "Unknown Exercise";
   }

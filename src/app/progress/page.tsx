@@ -6,6 +6,9 @@ import { ProgressChart } from "./progress-chart";
 import { BrainCircuit, LineChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+/**
+ * Renders the progress page, displaying workout charts and a link to the AI Coach.
+ */
 export default function ProgressPage() {
   return (
     <div className="space-y-8">

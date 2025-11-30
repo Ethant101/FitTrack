@@ -63,6 +63,13 @@ const metricTypes = [
     { value: 'other', label: 'Other' },
 ];
 
+/**
+ * Renders the appropriate metric input fields based on the selected metric type.
+ * @param {object} props - The props for the component.
+ * @param {any} props.control - The react-hook-form control object.
+ * @param {number} props.index - The index of the exercise in the form array.
+ * @returns {JSX.Element | null} The metric input fields.
+ */
 function ExerciseFields({ control, index }: { control: any, index: number }) {
     const metricType = useWatch({
         control,
@@ -88,7 +95,10 @@ function ExerciseFields({ control, index }: { control: any, index: number }) {
     }
 }
 
-
+/**
+ * A form component for creating a new workout routine.
+ * @param {CreateRoutineFormProps} props - The props for the component.
+ */
 export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
   const [exercises, setExercises] = React.useState<Exercise[]>(initialExercises);
   const [isAddExerciseOpen, setAddExerciseOpen] = React.useState(false);
@@ -108,6 +118,10 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
     name: "exercises",
   });
   
+  /**
+   * Adds a new exercise to the list of available exercises.
+   * @param {Exercise} newExercise - The new exercise to add.
+   */
   const handleAddExercise = (newExercise: Exercise) => {
     setExercises(prev => [...prev, newExercise]);
     toast({
@@ -116,6 +130,10 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
     })
   };
 
+  /**
+   * Handles form submission, logs the data, and closes the form.
+   * @param {CreateRoutineFormValues} data - The validated form data.
+   */
   function onSubmit(data: CreateRoutineFormValues) {
     toast({
       title: 'Routine Created!',
