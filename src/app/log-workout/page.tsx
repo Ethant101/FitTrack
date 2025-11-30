@@ -56,7 +56,7 @@ function PerformanceFields({ control, metricType }: { control: any, metricType?:
                     name="performance.distance"
                     render={({ field }) => (
                       <FormItem className="flex-1">
-                        <FormLabel className="text-xs">Distance (miles)</FormLabel>
+                        <FormLabel>Distance (miles)</FormLabel>
                         <FormControl>
                           <Input type="number" placeholder="e.g. 3.1" {...field} />
                         </FormControl>
@@ -69,7 +69,7 @@ function PerformanceFields({ control, metricType }: { control: any, metricType?:
                     name="performance.time"
                     render={({ field }) => (
                       <FormItem className="flex-1">
-                        <FormLabel className="text-xs">Time (minutes)</FormLabel>
+                        <FormLabel>Time (minutes)</FormLabel>
                         <FormControl>
                           <Input type="number" placeholder="e.g. 25" {...field} />
                         </FormControl>
@@ -108,7 +108,7 @@ function SetsRepsFields({ control }: { control: any }) {
                 name={`sets.${index}.weight`}
                 render={({ field }) => (
                     <FormItem className="flex-1">
-                    <FormLabel className="text-xs">Weight (lbs)</FormLabel>
+                    <FormLabel>Weight (lbs)</FormLabel>
                     <FormControl>
                         <Input type="number" placeholder="e.g. 135" {...field} />
                     </FormControl>
@@ -121,7 +121,7 @@ function SetsRepsFields({ control }: { control: any }) {
                 name={`sets.${index}.reps`}
                 render={({ field }) => (
                     <FormItem className="flex-1">
-                    <FormLabel className="text-xs">Reps</FormLabel>
+                    <FormLabel>Reps</FormLabel>
                     <FormControl>
                         <Input type="number" placeholder="e.g. 8" {...field} />
                     </FormControl>

@@ -1,3 +1,5 @@
+'use client';
+
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
@@ -102,6 +104,5 @@ describe('LogWorkoutPage', () => {
         description: "You've successfully logged your workout for Treadmill Run.",
       });
     });
-
   });
 });
