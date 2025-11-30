@@ -143,9 +143,7 @@ export default function Home() {
         <h1 className="text-3xl font-bold tracking-tight text-primary">Good Morning!</h1>
         <p className="text-muted-foreground">Here is your workout for today. Let's get it done!</p>
       </header>
-
-      <RecentActivity />
-
+      
       <Card>
         <CardHeader>
           <CardTitle>{todaysRoutine?.name || "No Routine Today"}</CardTitle>
@@ -190,6 +188,8 @@ export default function Home() {
           </CardContent>
         )}
       </Card>
+
+      <RecentActivity />
     </div>
   );
 }
