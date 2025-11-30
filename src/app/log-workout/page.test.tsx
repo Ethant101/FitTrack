@@ -19,6 +19,8 @@ describe('LogWorkoutPage', () => {
     // Reset mocks and localStorage before each test
     vi.clearAllMocks();
     localStorage.clear();
+    // Set initial logs for testing consistency
+    localStorage.setItem('workoutLogs', JSON.stringify(workoutLogs));
   });
 
   it('renders the form and logs a sets/reps workout', async () => {
@@ -62,7 +64,7 @@ describe('LogWorkoutPage', () => {
     
     // Check localStorage
     const storedLogs = JSON.parse(localStorage.getItem('workoutLogs') || '[]');
-    const newLog = storedLogs.find((log: any) => log.exerciseName === 'Bench Press');
+    const newLog = storedLogs.find((log: any) => log.exerciseName === 'Bench Press' && log.sets[0].weight === 225);
 
     expect(newLog).toBeDefined();
     expect(newLog.sets).toEqual([{ reps: 5, weight: 225 }]);
