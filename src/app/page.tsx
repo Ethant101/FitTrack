@@ -2,19 +2,20 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { routines, exercises, workoutLogs as initialWorkoutLogs } from "@/lib/data";
+import { routines as initialRoutines, exercises, workoutLogs as initialWorkoutLogs } from "@/lib/data";
 import type { Routine, Metric, WorkoutLog } from "@/lib/types";
 import { Dumbbell } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { format } from "date-fns";
 
 /**
- * Gets the workout routine scheduled for the current day.
+ * Gets the workout routine scheduled for the current day from all available routines.
+ * @param {Routine[]} allRoutines - An array of all routines, including custom ones.
  * @returns {Routine | undefined} The routine for today, or undefined if no routine is scheduled.
  */
-const getTodaysRoutine = (): Routine | undefined => {
+const getTodaysRoutine = (allRoutines: Routine[]): Routine | undefined => {
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
-  return routines.find(routine => routine.days.includes(today));
+  return allRoutines.find(routine => routine.days.includes(today));
 };
 
 /**
@@ -97,7 +98,14 @@ export default function Home() {
 
   useEffect(() => {
     // Fetches today's routine and marks the component as client-side rendered.
-    setTodaysRoutine(getTodaysRoutine());
+    try {
+        const storedRoutines = localStorage.getItem('routines');
+        const allRoutines = storedRoutines ? JSON.parse(storedRoutines) : initialRoutines;
+        setTodaysRoutine(getTodaysRoutine(allRoutines));
+    } catch (error) {
+        console.error("Failed to parse routines from localStorage", error);
+        setTodaysRoutine(getTodaysRoutine(initialRoutines));
+    }
     setIsClient(true);
   }, []);
 
