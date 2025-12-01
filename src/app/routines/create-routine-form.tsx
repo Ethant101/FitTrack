@@ -10,10 +10,10 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from '@/hooks/use-toast';
-import { exercises as initialExercises } from '@/lib/data';
+import { exercises as initialExercises, routines as initialRoutines } from '@/lib/data';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { AddExerciseDialog } from './add-exercise-dialog';
-import type { Exercise } from '@/lib/types';
+import type { Exercise, Routine } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -135,13 +135,31 @@ export function CreateRoutineForm({ setOpen }: CreateRoutineFormProps) {
    * @param {CreateRoutineFormValues} data - The validated form data.
    */
   function onSubmit(data: CreateRoutineFormValues) {
+    const newRoutine: Routine = {
+      id: `rt${Date.now()}`,
+      name: data.name,
+      description: data.description || '',
+      days: data.days,
+      exercises: data.exercises,
+      imageId: `custom-${Math.floor(Math.random() * 10)}`, // Assign a random placeholder
+    };
+
+    try {
+      const storedRoutines = localStorage.getItem('routines');
+      const allRoutines = storedRoutines ? JSON.parse(storedRoutines) : initialRoutines;
+      allRoutines.push(newRoutine);
+      localStorage.setItem('routines', JSON.stringify(allRoutines));
+    } catch (error) {
+      console.error("Failed to save routine to localStorage", error);
+    }
+    
     toast({
       title: 'Routine Created!',
       description: `Your new routine "${data.name}" has been saved.`,
     });
-    console.log(data);
     setOpen(false);
-    // Here you would typically call an API to save the routine
+    // Force a reload to show the new routine. A more advanced solution might use global state.
+    window.location.reload();
   }
 
   return (

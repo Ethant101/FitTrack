@@ -1,12 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { exercises, routines } from '@/lib/data';
+import { exercises, routines as initialRoutines } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Routine, Metric } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +19,7 @@ import { CreateRoutineForm } from './create-routine-form';
  * @returns {string} The URL of the image.
  */
 const getImageUrl = (imageId: string) => {
-  return PlaceHolderImages.find(img => img.id === imageId)?.imageUrl || 'https://picsum.photos/seed/placeholder/400/300';
+  return PlaceHolderImages.find(img => img.id === imageId)?.imageUrl || `https://picsum.photos/seed/${imageId}/400/300`;
 }
 
 /**
@@ -97,6 +97,19 @@ function RoutineDetailsDialog({ routine }: { routine: Routine }) {
  */
 export default function RoutinesPage() {
     const [openSheet, setOpenSheet] = React.useState(false);
+    const [routines, setRoutines] = useState<Routine[]>([]);
+
+    useEffect(() => {
+        try {
+            const storedRoutines = localStorage.getItem('routines');
+            const allRoutines = storedRoutines ? JSON.parse(storedRoutines) : initialRoutines;
+            setRoutines(allRoutines);
+        } catch (error) {
+            console.error("Failed to parse routines from localStorage", error);
+            setRoutines(initialRoutines);
+        }
+    }, []);
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex justify-between items-center">
