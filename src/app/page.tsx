@@ -9,13 +9,13 @@ import React, { useEffect, useState } from "react";
 import { format } from "date-fns";
 
 /**
- * Gets the workout routine scheduled for the current day from all available routines.
+ * Gets all workout routines scheduled for the current day from all available routines.
  * @param {Routine[]} allRoutines - An array of all routines, including custom ones.
- * @returns {Routine | undefined} The routine for today, or undefined if no routine is scheduled.
+ * @returns {Routine[]} An array of routines for today.
  */
-const getTodaysRoutine = (allRoutines: Routine[]): Routine | undefined => {
+const getTodaysRoutines = (allRoutines: Routine[]): Routine[] => {
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
-  return allRoutines.find(routine => routine.days.includes(today));
+  return allRoutines.filter(routine => routine.days.includes(today));
 };
 
 /**
@@ -37,6 +37,89 @@ const formatMetric = (metric: Metric) => {
       return '';
   }
 };
+
+/**
+ * Displays a single workout routine for today.
+ * @param {object} props - The props for the component.
+ * @param {Routine} props.routine - The routine to display.
+ */
+function TodaysRoutineCard({ routine }: { routine: Routine }) {
+  const [completedExercises, setCompletedExercises] = useState<Set<string>>(new Set());
+
+  /**
+   * Handles changes to the completed status of an exercise.
+   * @param {string} exerciseId - The ID of the exercise being updated.
+   * @param {boolean} checked - The new completed status.
+   */
+  const handleCheckChange = (exerciseId: string, checked: boolean) => {
+    setCompletedExercises(prev => {
+      const newSet = new Set(prev);
+      if (checked) {
+        newSet.add(exerciseId);
+      } else {
+        newSet.delete(exerciseId);
+      }
+      return newSet;
+    });
+  };
+
+  /**
+   * Retrieves the name of an exercise by its ID.
+   * @param {string} exerciseId - The ID of the exercise.
+   * @returns {string} The name of the exercise or "Unknown Exercise".
+   */
+  const getExerciseName = (exerciseId: string) => {
+    return exercises.find(ex => ex.id === exerciseId)?.name || "Unknown Exercise";
+  }
+
+  const progress = routine.exercises.length > 0 ? (completedExercises.size / routine.exercises.length) * 100 : 0;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{routine.name}</CardTitle>
+        <CardDescription>
+          {routine.description || "Check off exercises as you complete them."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          <div className="w-full bg-secondary rounded-full h-2.5">
+            <div 
+              className="bg-primary h-2.5 rounded-full transition-all duration-500" 
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
+          <ul className="space-y-3">
+            {routine.exercises.map((routineExercise) => (
+              <li key={routineExercise.exerciseId}>
+                <div
+                  className={`flex items-center gap-4 p-4 rounded-lg transition-colors ${completedExercises.has(routineExercise.exerciseId) ? 'bg-secondary' : 'bg-background'}`}
+                >
+                  <Checkbox
+                    id={`${routine.id}-${routineExercise.exerciseId}`}
+                    checked={completedExercises.has(routineExercise.exerciseId)}
+                    onCheckedChange={(checked) => handleCheckChange(routineExercise.exerciseId, !!checked)}
+                    aria-label={`Mark ${getExerciseName(routineExercise.exerciseId)} as complete`}
+                  />
+                  <label 
+                    htmlFor={`${routine.id}-${routineExercise.exerciseId}`}
+                    className={`flex-1 grid gap-1 cursor-pointer ${completedExercises.has(routineExercise.exerciseId) ? 'text-muted-foreground line-through' : ''}`}
+                  >
+                    <span className="font-medium">{getExerciseName(routineExercise.exerciseId)}</span>
+                    <span className="text-sm text-muted-foreground">{formatMetric(routineExercise.metric)}</span>
+                  </label>
+                  <Dumbbell className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 
 /**
  * Displays a list of the user's most recent workout logs.
@@ -92,8 +175,7 @@ function RecentActivity() {
  * Renders the main dashboard page, displaying today's routine and recent activity.
  */
 export default function Home() {
-  const [todaysRoutine, setTodaysRoutine] = useState<Routine | undefined>(undefined);
-  const [completedExercises, setCompletedExercises] = useState<Set<string>>(new Set());
+  const [todaysRoutines, setTodaysRoutines] = useState<Routine[]>([]);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -101,41 +183,13 @@ export default function Home() {
     try {
         const storedRoutines = localStorage.getItem('routines');
         const allRoutines = storedRoutines ? JSON.parse(storedRoutines) : initialRoutines;
-        setTodaysRoutine(getTodaysRoutine(allRoutines));
+        setTodaysRoutines(getTodaysRoutines(allRoutines));
     } catch (error) {
         console.error("Failed to parse routines from localStorage", error);
-        setTodaysRoutine(getTodaysRoutine(initialRoutines));
+        setTodaysRoutines(getTodaysRoutines(initialRoutines));
     }
     setIsClient(true);
   }, []);
-
-  /**
-   * Handles changes to the completed status of an exercise.
-   * @param {string} exerciseId - The ID of the exercise being updated.
-   * @param {boolean} checked - The new completed status.
-   */
-  const handleCheckChange = (exerciseId: string, checked: boolean) => {
-    setCompletedExercises(prev => {
-      const newSet = new Set(prev);
-      if (checked) {
-        newSet.add(exerciseId);
-      } else {
-        newSet.delete(exerciseId);
-      }
-      return newSet;
-    });
-  };
-  
-  /**
-   * Retrieves the name of an exercise by its ID.
-   * @param {string} exerciseId - The ID of the exercise.
-   * @returns {string} The name of the exercise or "Unknown Exercise".
-   */
-  const getExerciseName = (exerciseId: string) => {
-    return exercises.find(ex => ex.id === exerciseId)?.name || "Unknown Exercise";
-  }
-
-  const progress = todaysRoutine ? (completedExercises.size / todaysRoutine.exercises.length) * 100 : 0;
 
   if (!isClient) {
     return (
@@ -152,50 +206,16 @@ export default function Home() {
         <p className="text-muted-foreground">Here is your workout for today. Let's get it done!</p>
       </header>
       
-      <Card>
-        <CardHeader>
-          <CardTitle>{todaysRoutine?.name || "No Routine Today"}</CardTitle>
-          <CardDescription>
-            {todaysRoutine ? "Check off exercises as you complete them." : "Enjoy your rest day or log a custom workout."}
-          </CardDescription>
-        </CardHeader>
-        {todaysRoutine && (
-          <CardContent>
-            <div className="space-y-4">
-              <div className="w-full bg-secondary rounded-full h-2.5">
-                <div 
-                  className="bg-primary h-2.5 rounded-full transition-all duration-500" 
-                  style={{ width: `${progress}%` }}
-                ></div>
-              </div>
-              <ul className="space-y-3">
-                {todaysRoutine.exercises.map((routineExercise) => (
-                  <li key={routineExercise.exerciseId}>
-                    <div
-                      className={`flex items-center gap-4 p-4 rounded-lg transition-colors ${completedExercises.has(routineExercise.exerciseId) ? 'bg-secondary' : 'bg-background'}`}
-                    >
-                      <Checkbox
-                        id={routineExercise.exerciseId}
-                        checked={completedExercises.has(routineExercise.exerciseId)}
-                        onCheckedChange={(checked) => handleCheckChange(routineExercise.exerciseId, !!checked)}
-                        aria-label={`Mark ${getExerciseName(routineExercise.exerciseId)} as complete`}
-                      />
-                      <label 
-                        htmlFor={routineExercise.exerciseId}
-                        className={`flex-1 grid gap-1 cursor-pointer ${completedExercises.has(routineExercise.exerciseId) ? 'text-muted-foreground line-through' : ''}`}
-                      >
-                        <span className="font-medium">{getExerciseName(routineExercise.exerciseId)}</span>
-                        <span className="text-sm text-muted-foreground">{formatMetric(routineExercise.metric)}</span>
-                      </label>
-                      <Dumbbell className="h-5 w-5 text-muted-foreground" />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </CardContent>
-        )}
-      </Card>
+      {todaysRoutines.length > 0 ? (
+        todaysRoutines.map(routine => <TodaysRoutineCard key={routine.id} routine={routine} />)
+      ) : (
+        <Card>
+            <CardHeader>
+                <CardTitle>No Routine Today</CardTitle>
+                <CardDescription>Enjoy your rest day or log a custom workout.</CardDescription>
+            </CardHeader>
+        </Card>
+      )}
 
       <RecentActivity />
     </div>
