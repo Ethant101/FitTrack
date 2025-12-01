@@ -107,7 +107,7 @@ export default function Home() {
         setTodaysRoutine(getTodaysRoutine(initialRoutines));
     }
     setIsClient(true);
-  });
+  }, []);
 
   /**
    * Handles changes to the completed status of an exercise.
